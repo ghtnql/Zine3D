@@ -1,281 +1,378 @@
 <!DOCTYPE html>
 <html lang="ko">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#07130d">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Zine 3D">
-    <title>Zine 3D</title>
-    <link rel="icon" type="image/png" href="TemplateData/icon.png">
-    <link rel="apple-touch-icon" href="TemplateData/icon.png">
-    <link rel="stylesheet" href="TemplateData/style.css?v=2.4.0-ui-v4">
-    <link rel="manifest" href="manifest.webmanifest">
-  </head>
-  <body>
-    <main id="unity-container" aria-label="Zine 3D game">
-      <canvas id="unity-canvas" width=960 height=600 tabindex="-1"></canvas>
-
-      <section id="unity-loading-bar" aria-live="polite">
-        <img id="zine-logo" src="TemplateData/icon.png" alt="Zine 3D">
-        <div id="unity-build-title">Zine 3D</div>
-        <div id="unity-progress-bar-empty">
-          <div id="unity-progress-bar-full"></div>
-        </div>
-        <div id="loading-label">게임을 불러오는 중…</div>
-      </section>
-
-      <button id="leaderboard-button" type="button" aria-label="랭킹 보기">🏆 랭킹</button>
-      <button id="fullscreen-button" type="button" aria-label="전체 화면">⛶</button>
-      <section id="leaderboard-modal" aria-hidden="true">
-        <button id="leaderboard-backdrop" type="button" aria-label="랭킹 닫기"></button>
-        <article id="leaderboard-card" role="dialog" aria-modal="true" aria-labelledby="leaderboard-title">
-          <header class="leaderboard-header">
-            <div>
-              <span class="leaderboard-kicker">ZINE 3D</span>
-              <h2 id="leaderboard-title">명예의 전당</h2>
-            </div>
-            <button id="leaderboard-close" type="button" aria-label="랭킹 닫기">×</button>
-          </header>
-
-          <div id="leaderboard-run" hidden></div>
-
-          <form id="nickname-form">
-            <label for="nickname-input">내 닉네임</label>
-            <div class="nickname-controls">
-              <input id="nickname-input" name="nickname" type="text" minlength="2" maxlength="16" autocomplete="nickname" placeholder="닉네임 2~16자" required>
-              <button id="nickname-save" type="submit">저장</button>
-            </div>
-          </form>
-
-          <p id="leaderboard-status" role="status"></p>
-
-          <div class="leaderboard-table-wrap">
-            <table class="leaderboard-table">
-              <thead><tr><th>순위</th><th>닉네임</th><th>코인</th><th>시간</th></tr></thead>
-              <tbody id="leaderboard-rows">
-                <tr><td colspan="4" class="leaderboard-empty">랭킹을 불러오는 중…</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </article>
-      </section>
-
-      <div id="unity-warning"></div>
-    </main>
-
-    <section id="start-screen" aria-labelledby="start-title">
-      <img id="start-preview" src="TemplateData/start-screen.png" alt="노란 지네 캐릭터가 초록색 길 위에 서 있는 게임 화면">
-      <div id="start-panel">
-        <p id="start-kicker">ZINE 3D</p>
-        <h1 id="start-title">전체 화면으로 시작</h1>
-        <p id="start-description" hidden></p>
-        <button id="start-button" type="button" disabled>게임 준비 중…</button>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="지네(Zine): 코인을 모으고, 더 길게 살아남으세요. 실시간 랭킹 확인과 앱 다운로드.">
+<meta name="theme-color" content="#0b140e">
+<title>지네 — 랭킹과 다운로드</title>
+<link rel="icon" type="image/png" href="TemplateData/icon.png">
+<link rel="apple-touch-icon" href="TemplateData/icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --bg:#0b140e;
+  --bg2:#101f14;
+  --cream:#f5f1e4;
+  --muted:#c9cdbd;
+  --accent:#c6f24e;
+  --accent2:#ffd83d;
+  --line:rgba(245,241,228,.14);
+  --radius:20px;
+  --max:1080px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1a3320 0%,var(--bg) 55%) fixed,var(--bg);
+  color:var(--cream);font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  line-height:1.6;overflow-x:hidden;
+}
+a{color:inherit}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:#111;padding:10px 16px;border-radius:0 0 12px 0;z-index:50}
+.skip:focus{left:0}
+/* Hero */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px;align-items:center;padding:56px 0 28px}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.brand img{width:56px;height:56px;border-radius:16px;display:block}
+.brand-name{font-weight:800;letter-spacing:.14em;font-size:.8rem;color:var(--muted)}
+h1{font-size:clamp(2.6rem,6vw,4rem);line-height:1.05;margin:.1em 0 .3em;letter-spacing:-.01em}
+h1 .en{display:block;font-size:clamp(1rem,2.4vw,1.25rem);letter-spacing:.35em;color:var(--accent);font-weight:700;margin-top:.4em}
+.lede{font-size:1.1rem;color:var(--cream);margin:0 0 .4em}
+.sub{color:var(--muted);margin:0 0 1.4em;font-size:.98rem}
+.store-row{display:flex;gap:12px;flex-wrap:wrap}
+.store-btn{
+  display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:12px 20px;border-radius:14px;
+  background:var(--accent);color:#131a10;font-weight:800;text-decoration:none;font-size:1rem;border:2px solid transparent;
+}
+.store-btn.secondary{background:transparent;color:var(--cream);border-color:var(--accent)}
+.store-btn small{display:block;font-weight:600;font-size:.72rem;opacity:.75;line-height:1.2}
+.store-btn strong{display:block;font-size:1.02rem;line-height:1.25}
+.store-btn:hover{filter:brightness(1.06)}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:3px;border-radius:8px}
+/* GIF frame */
+.stage{position:relative}
+.frame{
+  position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);
+  aspect-ratio:16/10;background:#000;box-shadow:0 24px 60px rgba(0,0,0,.45);
+}
+.frame img,.frame canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;transform:scale(1.09);transform-origin:50% 0}
+.frame canvas{display:none}
+.frame.is-paused img{display:none}
+.frame.is-paused canvas{display:block}
+.motion-bar{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+.motion-bar p{margin:0;color:var(--muted);font-size:.85rem}
+#motion-toggle{min-height:44px;min-width:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:#16281b;color:var(--cream);font-size:.95rem;cursor:pointer}
+/* Ranking */
+.ranking{padding:28px 0 20px}
+.ranking-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.ranking-head h2{margin:0;font-size:clamp(1.5rem,3.4vw,2rem)}
+.kicker{color:var(--accent);font-weight:800;letter-spacing:.22em;font-size:.75rem;margin:0 0 6px}
+.ranking-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#board-status{margin:0;color:var(--muted);font-size:.9rem;min-height:1.6em}
+#refresh-btn{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--accent);background:transparent;color:var(--cream);font-size:.95rem;cursor:pointer}
+#refresh-btn:hover{background:rgba(198,242,78,.12)}
+#refresh-btn:disabled{opacity:.6;cursor:wait}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03)}
+table{width:100%;border-collapse:collapse;min-width:560px;font-variant-numeric:tabular-nums}
+caption{text-align:left;padding:12px 16px;color:var(--muted);font-size:.85rem}
+th,td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.85rem;letter-spacing:.06em;color:var(--muted);background:rgba(255,255,255,.03)}
+td.num,th.num{text-align:right;white-space:nowrap}
+td.rank{text-align:right;white-space:nowrap;font-weight:800}
+tbody tr.top1 td{background:rgba(255,216,61,.10)}
+tbody tr.top2 td{background:rgba(198,242,78,.08)}
+tbody tr.top3 td{background:rgba(198,242,78,.05)}
+tbody tr.top1 td.rank{color:var(--accent2)}
+tbody tr.top2 td.rank,tbody tr.top3 td.rank{color:var(--accent)}
+td.nick{overflow-wrap:anywhere;word-break:break-word;min-width:8em;max-width:22em}
+tr.state-row td{text-align:center;color:var(--muted);padding:28px 16px}
+tr.state-row td.error{color:var(--cream)}
+.inline-retry{margin-top:10px;min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#131a10;font-weight:800;cursor:pointer;font-size:.95rem}
+.note{color:var(--muted);font-size:.85rem;margin:10px 2px 0}
+/* Footer */
+footer{border-top:1px solid var(--line);margin-top:28px;padding:22px 0 40px;color:var(--muted);font-size:.9rem}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+footer a{color:var(--cream)}
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr;padding-top:36px}
+  .frame{aspect-ratio:16/10}
+}
+@media (max-width:600px){
+  table{min-width:0;table-layout:auto;font-size:.9rem}
+  th,td{padding:10px 7px}
+  td.nick{min-width:0;max-width:none;overflow-wrap:anywhere}
+  .store-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .store-btn{min-height:44px;padding:10px 8px;gap:8px;font-size:.9rem;justify-content:center;text-align:center}
+  .store-btn strong{font-size:.92rem}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#ranking">랭킹으로 건너뛰기</a>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="brand">
+        <img src="TemplateData/icon.png" alt="지네 게임 아이콘" width="56" height="56">
+        <span class="brand-name">ZINE · HSVAI</span>
       </div>
+      <h1>지네<span class="en" lang="en">ZINE</span></h1>
+      <p class="lede">코인을 모으고, 더 길게 살아남으세요.</p>
+      <p class="sub">모바일 3D 아레나에서 즐기는 짧고 긴장감 있는 생존 기록 경쟁. 아래에서 앱을 받고 명예의 전당 기록에 도전하세요.</p>
+      <div class="store-row">
+        <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.HSV.Jine">
+          <span aria-hidden="true">▶</span>
+          <span><small>GET IT ON</small><strong>Google Play</strong></span>
+        </a>
+        <a class="store-btn secondary" href="https://apps.apple.com/kr/app/id6819955326">
+          <span aria-hidden="true">●</span>
+          <span><small>Download on the</small><strong>App Store</strong></span>
+        </a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="frame" id="gif-frame">
+        <img id="zine-gif" src="TemplateData/zine-motion-20261127.gif" alt="초록색 3D 아레나에서 움직이는 노란색 둥근 지네 캐릭터" fetchpriority="high">
+        <canvas id="zine-freeze" aria-hidden="true"></canvas>
+      </div>
+      <div class="motion-bar">
+        <button id="motion-toggle" type="button" aria-pressed="false" aria-controls="gif-frame">움직임 일시정지</button>
+        <p>움직임이 부담되면 언제든 멈출 수 있어요.</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="ranking" id="ranking" aria-labelledby="ranking-title">
+      <div class="ranking-head">
+        <div>
+          <p class="kicker">HALL OF FAME</p>
+          <h2 id="ranking-title">명예의 전당</h2>
+        </div>
+        <div class="ranking-tools">
+          <p id="board-status" role="status">랭킹을 불러오는 중…</p>
+          <button id="refresh-btn" type="button">새로고침</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption>상위 100개 기록 · 코인 많은 순</caption>
+          <thead>
+            <tr><th scope="col" class="num">순위</th><th scope="col">닉네임</th><th scope="col" class="num">코인</th><th scope="col" class="num">시간</th></tr>
+          </thead>
+          <tbody id="board-rows">
+            <tr class="state-row"><td colspan="4">랭킹을 불러오는 중…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" id="board-updated"></p>
     </section>
+  </main>
+</div>
 
-    <script src="leaderboard-config.js"></script>
-    <script src="TemplateData/leaderboard.js?v=2.4.0-ui-v4"></script>
-    <script>
-      window.addEventListener("load", function () {
-        if ("serviceWorker" in navigator) {
-          navigator.serviceWorker.register("ServiceWorker.js?v=2.4.0-ui-v4");
+<footer>
+  <div class="wrap">
+    <span>HSVAI · 지네(Zine)</span>
+    <a href="privacy-policy.html">개인정보처리방침</a>
+  </div>
+</footer>
+
+<script src="leaderboard-config.js?v=landing-20261127"></script>
+<script>
+(function(){
+  "use strict";
+  /* Service worker (manager replaces the file for migration). */
+  window.addEventListener("load", function(){
+    if("serviceWorker" in navigator){
+      try{ navigator.serviceWorker.register("ServiceWorker.js?v=landing-20261127").catch(function(){}); }catch(e){}
+    }
+  });
+
+  /* --- GIF pause / reduced-motion freeze (CSS crop only, no image edit) --- */
+  var frame = document.getElementById("gif-frame");
+  var img = document.getElementById("zine-gif");
+  var canvas = document.getElementById("zine-freeze");
+  var toggle = document.getElementById("motion-toggle");
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var frozen = false;
+
+  function snapshotCurrentFrame(){
+    try{
+      if(!img.complete || !img.naturalWidth) return false;
+      var w = img.clientWidth || frame.clientWidth, h = img.clientHeight || frame.clientHeight;
+      if(!w || !h) return false;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      var ctx = canvas.getContext("2d");
+      /* cover-fit crop mirroring CSS object-fit:cover + object-position:50% 22% */
+      var iw = img.naturalWidth, ih = img.naturalHeight;
+      var scale = Math.max(canvas.width / iw, canvas.height / ih);
+      var dw = iw * scale, dh = ih * scale;
+      var dx = (canvas.width - dw) / 2;
+      var dy = (canvas.height - dh) * 0.22;
+      ctx.drawImage(img, dx, dy, dw, dh);
+      return true;
+    }catch(e){ return false; }
+  }
+  function setPaused(paused, label){
+    frozen = paused;
+    frame.classList.toggle("is-paused", paused);
+    toggle.setAttribute("aria-pressed", paused ? "true" : "false");
+    toggle.textContent = paused ? "움직임 다시 재생" : "움직임 일시정지";
+    toggle.setAttribute("aria-label", label || toggle.textContent);
+  }
+  toggle.addEventListener("click", function(){
+    if(!frozen){ if(snapshotCurrentFrame()) setPaused(true); }
+    else setPaused(false);
+  });
+  function freezeForReducedMotion(){
+    if(snapshotCurrentFrame()) setPaused(true, "움직임 일시정지됨 (움직임 감소 설정)");
+  }
+  if(img.complete){ if(reduceMotion) freezeForReducedMotion(); }
+  else{
+    img.addEventListener("load", function(){
+      if(reduceMotion) freezeForReducedMotion();
+    }, {once:true});
+  }
+
+  /* --- Live ranking board (public GET only) --- */
+  var API = (window.ZINE_LEADERBOARD_API || "https://zine3dranking.duckdns.org").replace(/\/+$/, "");
+  var statusEl = document.getElementById("board-status");
+  var updatedEl = document.getElementById("board-updated");
+  var tbody = document.getElementById("board-rows");
+  var refreshBtn = document.getElementById("refresh-btn");
+  var loading = false;
+  var lastOkAt = null;
+  var lastCount = 0;
+  var timer = null;
+
+  function fmtTime(ms){
+    ms = Number(ms);
+    if(!Number.isFinite(ms) || ms < 0) ms = 0;
+    var s = Math.floor(ms / 1000);
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    function p(n){ return (n < 10 ? "0" : "") + n; }
+    return h > 0 ? h + ":" + p(m) + ":" + p(sec) : p(m) + ":" + p(sec);
+  }
+  function fmtUpdated(d){
+    function p(n){ return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+  }
+  function clearRows(){ while(tbody.firstChild) tbody.removeChild(tbody.firstChild); }
+  function stateRow(text, isError){
+    clearRows();
+    var tr = document.createElement("tr"); tr.className = "state-row";
+    var td = document.createElement("td"); td.colSpan = 4;
+    if(isError){ td.className = "error"; }
+    td.textContent = text;
+    if(isError){
+      var br = document.createElement("br");
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "inline-retry"; btn.textContent = "다시 시도";
+      btn.addEventListener("click", load);
+      td.appendChild(br); td.appendChild(btn);
+    }
+    tr.appendChild(td); tbody.appendChild(tr);
+  }
+  function renderRows(entries){
+    clearRows();
+    var frag = document.createDocumentFragment();
+    entries.forEach(function(e, i){
+      var tr = document.createElement("tr");
+      if(i === 0) tr.className = "top1";
+      else if(i === 1) tr.className = "top2";
+      else if(i === 2) tr.className = "top3";
+      var rank = document.createElement("td"); rank.className = "rank";
+      rank.textContent = String(e.rank);
+      var nick = document.createElement("td"); nick.className = "nick";
+      nick.textContent = e.nickname;
+      var coin = document.createElement("td"); coin.className = "num";
+      coin.textContent = String(e.body_count);
+      var time = document.createElement("td"); time.className = "num";
+      time.textContent = fmtTime(e.survival_ms);
+      tr.appendChild(rank); tr.appendChild(nick); tr.appendChild(coin); tr.appendChild(time);
+      frag.appendChild(tr);
+    });
+    tbody.appendChild(frag);
+  }
+  function setStatus(t){ statusEl.textContent = t; }
+
+  function load(){
+    if(loading) return;
+    loading = true;
+    refreshBtn.disabled = true;
+    var hadRows = lastCount > 0;
+    if(!hadRows){ stateRow("랭킹을 불러오는 중…", false); }
+    setStatus("랭킹을 불러오는 중…");
+    var ctrl = new AbortController();
+    var killer = setTimeout(function(){ ctrl.abort(); }, 12000);
+    fetch(API + "/api/v1/leaderboard?limit=100", {cache:"no-store", signal:ctrl.signal})
+      .then(function(res){
+        if(!res.ok) throw new Error("http " + res.status);
+        return res.json();
+      })
+      .then(function(data){
+        if(!data || !Array.isArray(data.entries)) throw new Error("bad payload");
+        var list = data.entries;
+        var rows = [];
+        for(var i = 0; i < list.length && rows.length < 100; i++){
+          var r = list[i];
+          if(!r || typeof r !== "object") continue;
+          if(r.rank == null || r.body_count == null || r.survival_ms == null) continue;
+          if(typeof r.rank === "boolean" || typeof r.body_count === "boolean" || typeof r.survival_ms === "boolean") continue;
+          if(typeof r.rank === "string" && r.rank.trim() === "") continue;
+          if(typeof r.body_count === "string" && r.body_count.trim() === "") continue;
+          if(typeof r.survival_ms === "string" && r.survival_ms.trim() === "") continue;
+          var rank = Number(r.rank), coin = Number(r.body_count), ms = Number(r.survival_ms);
+          if(!Number.isInteger(rank) || rank < 1) continue;
+          if(!Number.isInteger(coin) || coin < 0) continue;
+          if(!Number.isFinite(ms) || ms < 0) continue;
+          var nick = r.nickname != null ? String(r.nickname) : "";
+          rows.push({rank:rank, nickname:nick.slice(0, 40) || "익명", body_count:coin, survival_ms:ms});
         }
+        if(!rows.length){
+          lastCount = 0;
+          stateRow("아직 등록된 기록이 없어요. 첫 번째 주인공이 되어 보세요!", false);
+          setStatus("등록된 기록 없음");
+          updatedEl.textContent = "";
+        }else{
+          lastCount = rows.length;
+          renderRows(rows);
+          lastOkAt = new Date();
+          setStatus("실시간 순위 · " + rows.length + "개");
+          updatedEl.textContent = "마지막 업데이트: " + fmtUpdated(lastOkAt);
+        }
+      })
+      .catch(function(){
+        if(hadRows){
+          setStatus("업데이트에 실패했어요. 이전 기록을 보여드려요.");
+          updatedEl.textContent = lastOkAt ? ("업데이트 실패 · 마지막 성공: " + fmtUpdated(lastOkAt)) : "랭킹을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";
+        }else{
+          stateRow("랭킹을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.", true);
+          setStatus("랭킹을 불러오지 못했어요");
+          updatedEl.textContent = "";
+        }
+      })
+      .then(function(){
+        clearTimeout(killer);
+        loading = false;
+        refreshBtn.disabled = false;
       });
+  }
 
-      var container = document.querySelector("#unity-container");
-      var canvas = document.querySelector("#unity-canvas");
-      var loadingBar = document.querySelector("#unity-loading-bar");
-      var progressBarFull = document.querySelector("#unity-progress-bar-full");
-      var warningBanner = document.querySelector("#unity-warning");
-      var fullscreenButton = document.querySelector("#fullscreen-button");
-      var startScreen = document.querySelector("#start-screen");
-      var startButton = document.querySelector("#start-button");
-      var startTitle = document.querySelector("#start-title");
-      var startDescription = document.querySelector("#start-description");
-      var isKakaoBrowser = /KAKAOTALK/i.test(navigator.userAgent);
-      var isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-
-      var unityInstance = null;
-      var canFullscreen = document.fullscreenEnabled || typeof container.webkitRequestFullscreen === "function";
-
-      function markLandscapeFullscreenRequested() {
-        document.documentElement.classList.add("fullscreen-requested");
-        canvas.classList.add("is-landscape-fullscreen");
-        syncLandscapeFallback();
-        window.setTimeout(syncLandscapeFallback, 250);
-        window.setTimeout(syncLandscapeFallback, 800);
-      }
-
-      function syncLandscapeFallback() {
-        var viewportPortrait = window.innerHeight > window.innerWidth;
-        if (viewportPortrait) {
-          document.documentElement.classList.add("force-landscape");
-        } else {
-          document.documentElement.classList.remove("force-landscape");
-        }
-      }
-
-      function showKakaoUnsupported() {
-        document.documentElement.classList.add("kakao-browser");
-        startTitle.textContent = "카카오톡 브라우저에서는 실행할 수 없습니다";
-        startDescription.textContent = "오른쪽 위 메뉴에서 다른 브라우저로 열어주세요.";
-        startDescription.hidden = false;
-        startButton.hidden = true;
-        loadingBar.classList.remove("is-visible");
-      }
-
-      function requestGameFullscreen() {
-        markLandscapeFullscreenRequested();
-        var requestFullscreen = container.requestFullscreen || container.webkitRequestFullscreen;
-        if (typeof requestFullscreen === "function") {
-          try {
-            var fullscreenResult = requestFullscreen.call(container);
-            if (fullscreenResult && typeof fullscreenResult.catch === "function") {
-              fullscreenResult.catch(function () {
-                // 전체화면이 거부되면 CSS 가로 모드로 계속 실행합니다.
-              });
-            }
-          } catch (_error) {
-            // 전체화면이 거부되면 CSS 가로 모드로 계속 실행합니다.
-          }
-        }
-        lockLandscape();
-      }
-
-      function showStartError() {
-        startTitle.textContent = "게임을 불러오지 못했습니다";
-        startDescription.textContent = "네트워크 연결을 확인한 뒤 다시 시도해주세요.";
-        startDescription.hidden = false;
-        startButton.disabled = false;
-        startButton.textContent = "다시 불러오기";
-        startButton.dataset.action = "reload";
-      }
-
-      startButton.addEventListener("click", function () {
-        if (startButton.dataset.action === "reload") {
-          window.location.reload();
-          return;
-        }
-        if (!unityInstance) {
-          return;
-        }
-        startButton.disabled = true;
-        requestGameFullscreen();
-        startScreen.classList.add("is-hidden");
-        startScreen.setAttribute("aria-hidden", "true");
-        canvas.focus();
-        window.setTimeout(function () {
-          startScreen.remove();
-        }, 450);
-      });
-
-      function lockLandscape() {
-        if (screen.orientation && typeof screen.orientation.lock === "function") {
-          try {
-            var lockResult = screen.orientation.lock("landscape");
-            if (lockResult && typeof lockResult.catch === "function") {
-              lockResult.catch(function () {
-                // 일반 브라우저 탭에서는 잠금이 거부될 수 있으며 CSS 회전이 대신 처리합니다.
-              });
-            }
-          } catch (_error) {
-            // 일부 WebView는 동기적으로 거부하며 CSS 회전이 대신 처리합니다.
-          }
-        }
-      }
-
-      if (isStandalone) {
-        lockLandscape();
-      }
-
-      if (isKakaoBrowser) {
-        showKakaoUnsupported();
-      }
-
-      syncLandscapeFallback();
-      window.addEventListener("resize", syncLandscapeFallback);
-      window.addEventListener("orientationchange", syncLandscapeFallback);
-
-      document.addEventListener("fullscreenchange", function () {
-        syncLandscapeFallback();
-        if (document.fullscreenElement || document.webkitFullscreenElement) {
-          lockLandscape();
-        } else {
-          document.documentElement.classList.remove("fullscreen-requested");
-          canvas.classList.remove("is-landscape-fullscreen");
-        }
-      });
-
-      function unityShowBanner(message, type) {
-        var item = document.createElement("div");
-        item.textContent = message;
-        item.className = "warning-item " + (type || "");
-        warningBanner.appendChild(item);
-        warningBanner.classList.add("is-visible");
-
-        if (type !== "error") {
-          window.setTimeout(function () {
-            item.remove();
-            if (!warningBanner.children.length) {
-              warningBanner.classList.remove("is-visible");
-            }
-          }, 5000);
-        }
-      }
-
-      var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/b23dd96997961653e2825455633aac82.loader.js";
-      var config = {
-        dataUrl: buildUrl + "/90ea29f0553bc8e69cdd13fce0d7fbf8.data.unityweb",
-        frameworkUrl: buildUrl + "/098c12ac9dd5c9b3469d5aad0108741b.framework.js.unityweb",
-        codeUrl: buildUrl + "/3ecb341605b9ae3914713079c69102ad.wasm.unityweb",
-        streamingAssetsUrl: "StreamingAssets",
-        companyName: "ghtnql",
-        productName: "Zine 3D",
-        productVersion: "2.4.0",
-        autoSyncPersistentDataPath: true,
-        showBanner: unityShowBanner
-      };
-
-      if (window.matchMedia("(pointer: coarse)").matches) {
-        config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
-      }
-
-      if (!isKakaoBrowser) {
-        loadingBar.classList.add("is-visible");
-
-        var script = document.createElement("script");
-        script.src = loaderUrl;
-        script.onload = function () {
-          createUnityInstance(canvas, config, function (progress) {
-            progressBarFull.style.width = (100 * progress) + "%";
-          }).then(function (instance) {
-          unityInstance = instance;
-          window.zineUnityInstance = instance;
-          loadingBar.classList.remove("is-visible");
-          startButton.disabled = false;
-          startButton.textContent = canFullscreen ? "전체 화면으로 시작" : "게임 시작";
-
-          if (canFullscreen) {
-            fullscreenButton.classList.add("is-visible");
-            fullscreenButton.addEventListener("click", function () {
-              requestGameFullscreen();
-            });
-          }
-          }).catch(function (message) {
-            unityShowBanner(message, "error");
-            showStartError();
-          });
-        };
-        script.onerror = function () {
-          unityShowBanner("게임 로더를 내려받지 못했습니다. 네트워크 연결을 확인해주세요.", "error");
-          showStartError();
-        };
-        document.body.appendChild(script);
-      }
-    </script>
-  </body>
+  refreshBtn.addEventListener("click", load);
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden){ if(timer){ clearInterval(timer); timer = null; } }
+    else if(!timer){ timer = setInterval(function(){ if(!document.hidden) load(); }, 60000); }
+  });
+  load();
+  timer = setInterval(function(){ if(!document.hidden) load(); }, 60000);
+})();
+</script>
+</body>
 </html>
