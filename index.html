@@ -24,23 +24,26 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{
-  margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1a3320 0%,var(--bg) 55%) fixed,var(--bg);
+  margin:0;background:var(--bg);
   color:var(--cream);font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
-  line-height:1.6;overflow-x:hidden;
+  line-height:1.6;overflow-x:hidden;isolation:isolate;position:relative;
 }
+/* Translucent fullscreen GIF backdrop */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#000}
+.bg::after{content:"";position:absolute;inset:0;background:rgba(4,8,6,.25)}
+#gif-frame{position:absolute;inset:0;opacity:.32}
 a{color:inherit}
-.wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 20px;position:relative;z-index:1}
 .skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:#111;padding:10px 16px;border-radius:0 0 12px 0;z-index:50}
 .skip:focus{left:0}
-/* Hero */
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px;align-items:center;padding:56px 0 28px}
-.brand{display:flex;align-items:center;gap:14px;margin-bottom:18px}
-.brand img{width:56px;height:56px;border-radius:16px;display:block}
+/* Compact top header */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0 10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:44px;height:44px;border-radius:12px;display:block}
 .brand-name{font-weight:800;letter-spacing:.14em;font-size:.8rem;color:var(--muted)}
-h1{font-size:clamp(2.6rem,6vw,4rem);line-height:1.05;margin:.1em 0 .3em;letter-spacing:-.01em}
-h1 .en{display:block;font-size:clamp(1rem,2.4vw,1.25rem);letter-spacing:.35em;color:var(--accent);font-weight:700;margin-top:.4em}
-.lede{font-size:1.1rem;color:var(--cream);margin:0 0 .4em}
-.sub{color:var(--muted);margin:0 0 1.4em;font-size:.98rem}
+h1{font-size:1.6rem;line-height:1.1;margin:0;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px}
+h1 .en{font-size:.85rem;letter-spacing:.35em;color:var(--accent);font-weight:700}
+.lede{font-size:.95rem;color:var(--cream);margin:2px 0 0}
 .store-row{display:flex;gap:12px;flex-wrap:wrap}
 .store-btn{
   display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:12px 20px;border-radius:14px;
@@ -51,21 +54,14 @@ h1 .en{display:block;font-size:clamp(1rem,2.4vw,1.25rem);letter-spacing:.35em;co
 .store-btn strong{display:block;font-size:1.02rem;line-height:1.25}
 .store-btn:hover{filter:brightness(1.06)}
 :focus-visible{outline:3px solid var(--accent2);outline-offset:3px;border-radius:8px}
-/* GIF frame */
-.stage{position:relative}
-.frame{
-  position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);
-  aspect-ratio:16/10;background:#000;box-shadow:0 24px 60px rgba(0,0,0,.45);
-}
+/* Backdrop frame: no card, no border/shadow, full-viewport cover */
 .frame img,.frame canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;transform:scale(1.09);transform-origin:50% 0}
 .frame canvas{display:none}
 .frame.is-paused img{display:none}
 .frame.is-paused canvas{display:block}
-.motion-bar{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
-.motion-bar p{margin:0;color:var(--muted);font-size:.85rem}
 #motion-toggle{min-height:44px;min-width:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:#16281b;color:var(--cream);font-size:.95rem;cursor:pointer}
-/* Ranking */
-.ranking{padding:28px 0 20px}
+/* Ranking (primary foreground above backdrop) */
+.ranking{padding:10px 0 20px}
 .ranking-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px}
 .ranking-head h2{margin:0;font-size:clamp(1.5rem,3.4vw,2rem)}
 .kicker{color:var(--accent);font-weight:800;letter-spacing:.22em;font-size:.75rem;margin:0 0 6px}
@@ -74,7 +70,7 @@ h1 .en{display:block;font-size:clamp(1rem,2.4vw,1.25rem);letter-spacing:.35em;co
 #refresh-btn{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--accent);background:transparent;color:var(--cream);font-size:.95rem;cursor:pointer}
 #refresh-btn:hover{background:rgba(198,242,78,.12)}
 #refresh-btn:disabled{opacity:.6;cursor:wait}
-.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03)}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:rgba(8,21,14,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 table{width:100%;border-collapse:collapse;min-width:560px;font-variant-numeric:tabular-nums}
 caption{text-align:left;padding:12px 16px;color:var(--muted);font-size:.85rem}
 th,td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
@@ -92,12 +88,13 @@ tr.state-row td.error{color:var(--cream)}
 .inline-retry{margin-top:10px;min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#131a10;font-weight:800;cursor:pointer;font-size:.95rem}
 .note{color:var(--muted);font-size:.85rem;margin:10px 2px 0}
 /* Footer */
-footer{border-top:1px solid var(--line);margin-top:28px;padding:22px 0 40px;color:var(--muted);font-size:.9rem}
+footer{border-top:1px solid var(--line);margin-top:28px;padding:22px 0 40px;color:var(--muted);font-size:.9rem;position:relative;z-index:1}
 footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.foot-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 footer a{color:var(--cream)}
 @media (max-width:820px){
-  .hero{grid-template-columns:1fr;padding-top:36px}
-  .frame{aspect-ratio:16/10}
+  .topbar{align-items:flex-start}
+  .store-row{width:100%}
 }
 @media (max-width:600px){
   table{min-width:0;table-layout:auto;font-size:.9rem}
@@ -113,37 +110,26 @@ footer a{color:var(--cream)}
 </style>
 </head>
 <body>
+<div class="bg" aria-hidden="true"><div class="frame" id="gif-frame"><img id="zine-gif" src="TemplateData/zine-motion-20261127.gif" alt="초록색 3D 아레나에서 움직이는 노란색 둥근 지네 캐릭터" fetchpriority="high"><canvas id="zine-freeze" aria-hidden="true"></canvas></div></div>
 <a class="skip" href="#ranking">랭킹으로 건너뛰기</a>
 <div class="wrap">
-  <header class="hero">
-    <div>
-      <div class="brand">
-        <img src="TemplateData/icon.png" alt="지네 게임 아이콘" width="56" height="56">
+  <header class="topbar">
+    <div class="brand">
+      <img src="TemplateData/icon.png" alt="지네 게임 아이콘" width="44" height="44">
+      <div>
+        <h1>지네</h1>
         <span class="brand-name">ZINE · HSVAI</span>
       </div>
-      <h1>지네<span class="en" lang="en">ZINE</span></h1>
-      <p class="lede">코인을 모으고, 더 길게 살아남으세요.</p>
-      <p class="sub">모바일 3D 아레나에서 즐기는 짧고 긴장감 있는 생존 기록 경쟁. 아래에서 앱을 받고 명예의 전당 기록에 도전하세요.</p>
-      <div class="store-row">
-        <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.HSV.Jine">
-          <span aria-hidden="true">▶</span>
-          <span><small>GET IT ON</small><strong>Google Play</strong></span>
-        </a>
-        <a class="store-btn secondary" href="https://apps.apple.com/kr/app/id6819955326">
-          <span aria-hidden="true">●</span>
-          <span><small>Download on the</small><strong>App Store</strong></span>
-        </a>
-      </div>
     </div>
-    <div class="stage">
-      <div class="frame" id="gif-frame">
-        <img id="zine-gif" src="TemplateData/zine-motion-20261127.gif" alt="초록색 3D 아레나에서 움직이는 노란색 둥근 지네 캐릭터" fetchpriority="high">
-        <canvas id="zine-freeze" aria-hidden="true"></canvas>
-      </div>
-      <div class="motion-bar">
-        <button id="motion-toggle" type="button" aria-pressed="false" aria-controls="gif-frame">움직임 일시정지</button>
-        <p>움직임이 부담되면 언제든 멈출 수 있어요.</p>
-      </div>
+    <div class="store-row">
+      <a class="store-btn" href="https://play.google.com/store/apps/details?id=com.HSV.Jine">
+        <span aria-hidden="true">▶</span>
+        <span><small>GET IT ON</small><strong>Google Play</strong></span>
+      </a>
+      <a class="store-btn secondary" href="https://apps.apple.com/kr/app/id6819955326">
+        <span aria-hidden="true">●</span>
+        <span><small>Download on the</small><strong>App Store</strong></span>
+      </a>
     </div>
   </header>
 
@@ -179,6 +165,9 @@ footer a{color:var(--cream)}
   <div class="wrap">
     <span>HSVAI · 지네(Zine)</span>
     <a href="privacy-policy.html">개인정보처리방침</a>
+    <div class="foot-controls">
+      <button id="motion-toggle" type="button" aria-pressed="false" aria-controls="gif-frame">움직임 일시정지</button>
+    </div>
   </div>
 </footer>
 
@@ -189,7 +178,7 @@ footer a{color:var(--cream)}
   /* Service worker (manager replaces the file for migration). */
   window.addEventListener("load", function(){
     if("serviceWorker" in navigator){
-      try{ navigator.serviceWorker.register("ServiceWorker.js?v=landing-20261127").catch(function(){}); }catch(e){}
+      try{ navigator.serviceWorker.register("ServiceWorker.js?v=landing-background-20261127").catch(function(){}); }catch(e){}
     }
   });
 

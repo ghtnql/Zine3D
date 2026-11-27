@@ -1,5 +1,5 @@
 // Static landing-page service worker (homepage is read-only ranking + store links + GIF).
-var CACHE_NAME = "ghtnql-Zine 3D-landing-20261127-v1";
+var CACHE_NAME = "ghtnql-Zine 3D-landing-20261127-v2";
 var APP_PREFIX = "ghtnql-Zine 3D-";
 var PRECACHE = ["index.html", "TemplateData/icon.png"];
 
